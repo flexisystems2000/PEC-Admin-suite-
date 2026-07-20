@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNILAG Mock Exam - Admin Portal Authentication</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --royal-blue: #2563eb;
+            --royal-blue-dark: #1d4ed8;
+            --error-red: #dc2626;
+            --error-bg: #fef2f2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 32px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .card-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .card-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--royal-blue);
+        }
+
+        .error-banner {
+            display: none;
+            background-color: var(--error-bg);
+            border: 1px solid #fee2e2;
+            color: var(--error-red);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .login-btn {
+            width: 100%;
+            background-color: var(--royal-blue);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover {
+            background-color: var(--royal-blue-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="card-header">
+            <h1>Admin Console</h1>
+            <p>Sign in to manage active exam streams</p>
+        </div>
+
+        <div id="errorBanner" class="error-banner"></div>
+
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label for="adminUsername">Username</label>
+                <input type="text" id="adminUsername" class="form-input" placeholder="Enter admin username" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="login-btn">Authenticate Access</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const usernameInput = document.getElementById('adminUsername').value.trim();
+            const passwordInput = document.getElementById('adminPassword').value;
+            const errorBanner = document.getElementById('errorBanner');
+
+            // Production access control definitions
+            const ADMIN_USER = "admin";
+            const ADMIN_PASS = "PEC_Unilag2026"; 
+
+            if (usernameInput === ADMIN_USER && passwordInput === ADMIN_PASS) {
+                // Generate a session timestamp flag to secure admin dashboard entry
+                sessionStorage.setItem('isAdminAuthenticated', 'true');
+                sessionStorage.setItem('adminSessionToken', Date.now().toString());
+                
+                errorBanner.style.display = 'none';
+                window.location.href = 'admin.html';
+            } else {
+                errorBanner.textContent = "Invalid administrator credentials. Access Denied.";
+                errorBanner.style.display = 'block';
+                document.getElementById('adminPassword').value = '';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNILAG Mock Exam - Administration Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --royal-blue: #2563eb;
+            --royal-blue-dark: #1d4ed8;
+            --success-green: #16a34a;
+            --error-red: #dc2626;
+            --warning-amber: #d97706;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-brand h1 { font-size: 18px; font-weight: 700; color: var(--text-main); }
+        .header-brand p { font-size: 12px; color: var(--text-muted); }
+
+        .admin-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 32px auto;
+            padding: 0 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .metric-card h3 { font-size: 12px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 6px; }
+        .metric-card p { font-size: 28px; font-weight: 700; }
+
+        .control-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: #334155;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f8fafc; }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-active { background-color: #eff6ff; color: var(--royal-blue); }
+        .status-submitted { background-color: #f0fdf4; color: var(--success-green); }
+        .status-terminated { background-color: #fef2f2; color: var(--error-red); }
+
+        .violation-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .violation-safe { background-color: #f0fdf4; color: var(--success-green); }
+        .violation-warning { background-color: #fffbeb; color: var(--warning-amber); }
+        .violation-danger { background-color: #fef2f2; color: var(--error-red); }
+
+        .refresh-btn {
+            background-color: var(--royal-blue);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .refresh-btn:hover { background-color: var(--royal-blue-dark); }
+    </style>
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="header-brand">
+            <h1>Possibility Educational Consult</h1>
+            <p>Exam Operations & Analytics Command Center</p>
+        </div>
+        <button class="refresh-btn" id="refreshBtn">Fetch Latest Data</button>
+    </header>
+
+    <main class="admin-container">
+        <!-- Live Metrics Section -->
+        <section class="metrics-grid">
+            <div class="metric-card">
+                <h3>Total Registrations</h3>
+                <p id="metricTotal">0</p>
+            </div>
+            <div class="metric-card">
+                <h3>Active Sessions</h3>
+                <p id="metricActive" style="color: var(--royal-blue);">0</p>
+            </div>
+            <div class="metric-card">
+                <h3>Completed Scripts</h3>
+                <p id="metricSubmitted" style="color: var(--success-green);">0</p>
+            </div>
+            <div class="metric-card">
+                <h3>Forced Submissions</h3>
+                <p id="metricTerminated" style="color: var(--error-red);">0</p>
+            </div>
+        </section>
+
+        <!-- Live Monitors Data Grid Table -->
+        <section class="control-panel">
+            <div class="panel-header">
+                <h2>Real-Time Candidate Streams</h2>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Candidate Name</th>
+                            <th>Selected Course</th>
+                            <th>Status</th>
+                            <th>Violations</th>
+                            <th>Score (Base 30)</th>
+                            <th>Term Code</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionsTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 32px;">
+                                Awaiting data streaming link synchronization...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Identical core instance configurations mapping targets
+        const firebaseConfig = {
+            apiKey: "AIzaSyAGTMokP5J3PKrt2HmD2d8HYhDrXi8StCc",
+            authDomain: "pec-unilag-postutme-mock-exam.firebaseapp.com",
+            projectId: "pec-unilag-postutme-mock-exam",
+            storageBucket: "pec-unilag-postutme-mock-exam.firebasestorage.app",
+            messagingSenderId: "681634591652",
+            appId: "1:681634591652:web:361e4cb37d9b2c30618731"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Add this at the absolute top of the <script type="module"> in admin.html
+const isAdmin = sessionStorage.getItem('isAdminAuthenticated');
+if (isAdmin !== 'true') {
+    window.location.href = 'index(1).html';
+}
+
+        async function pullLiveExamSessions() {
+            const tableBody = document.getElementById('sessionsTableBody');
+            
+            try {
+                const querySnapshot = await getDocs(collection(db, "exam_sessions"));
+                
+                let total = 0, active = 0, submitted = 0, terminated = 0;
+                let htmlRows = "";
+
+                if (querySnapshot.empty) {
+                    tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No operational test sessions found in db instances.</td></tr>`;
+                    return;
+                }
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    total++;
+
+                    // Parse parameters securely
+                    const name = data.studentName || "Anonymous Candidate";
+                    const course = data.selectedCourse || "Unassigned Track";
+                    const status = data.examStatus || "active";
+                    const violations = parseInt(data.tabViolationsCount || 0);
+                    const score = data.score !== undefined ? data.score : "-";
+                    const reason = data.submissionReason || "-";
+
+                    // Analytics summary routing
+                    if (status === "active") active++;
+                    else if (status === "submitted" && reason === "security_forced") terminated++;
+                    else if (status === "submitted") submitted++;
+
+                    // Visual badge configurations matching status metrics
+                    let statusClass = "status-active";
+                    let displayStatus = "Active";
+                    if (status === "submitted") {
+                        if (reason === "security_forced") {
+                            statusClass = "status-terminated";
+                            displayStatus = "Forced Lock";
+                        } else {
+                            statusClass = "status-submitted";
+                            displayStatus = "Submitted";
+                        }
+                    }
+
+                    // Security alert highlighting evaluation rules
+                    let violationClass = "violation-safe";
+                    if (violations === 1 || violations === 2) violationClass = "violation-warning";
+                    if (violations >= 3) violationClass = "violation-danger";
+
+                    htmlRows += `
+                        <tr>
+                            <td><strong>${name}</strong></td>
+                            <td>${course}</td>
+                            <td><span class="status-pill ${statusClass}">${displayStatus}</span></td>
+                            <td><span class="violation-badge ${violationClass}">${violations} Flags</span></td>
+                            <td><strong>${score}</strong></td>
+                            <td style="font-family: monospace; font-size: 12px; color: var(--text-muted);">${reason}</td>
+                        </tr>
+                    `;
+                });
+
+                // Update DOM elements cleanly
+                document.getElementById('metricTotal').textContent = total;
+                document.getElementById('metricActive').textContent = active;
+                document.getElementById('metricSubmitted').textContent = submitted;
+                document.getElementById('metricTerminated').textContent = terminated;
+                tableBody.innerHTML = htmlRows;
+
+            } catch (error) {
+                console.error("Critical operations retrieval fault:", error);
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--error-red);font-weight:600;">Error retrieving remote database session matrix nodes.</td></tr>`;
+            }
+        }
+
+        // Trigger loading events on load and link manual control triggers
+        document.getElementById('refreshBtn').addEventListener('click', pullLiveExamSessions);
+        pullLiveExamSessions();
+    </script>
+</body>
+</html>
